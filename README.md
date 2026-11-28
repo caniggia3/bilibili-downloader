@@ -62,15 +62,17 @@ curl http://127.0.0.1:8765/ping
 # {"ok":true,"app":"bili-helper","version":"1.0.0","outDir":"D:\\bilidownload",...}
 ```
 
-开机自启（二选一）：
+开机自启：
+
+```text
+双击 helper\install-autostart.cmd      # 写 HKCU 的 Run 项，不需要管理员，登录时闪一下窗口
+双击 helper\uninstall-autostart.cmd    # 取消
+```
+
+想完全无窗口（需要管理员权限的 PowerShell）：
 
 ```powershell
-# A. 注册表 Run 项（不需要管理员，登录时闪一下窗口）
-reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v BiliDownloadHelper /t REG_SZ ^
-  /d "\"C:\bili-helper\node.exe\" \"C:\bili-helper\launch.js\"" /f
-
-# B. 计划任务（需要管理员，完全无窗口）
-schtasks /Create /TN BiliDownloadHelper /TR "wscript.exe \"C:\bili-helper\start-hidden.vbs\"" /SC ONLOGON /F
+schtasks /Create /TN BiliDownloadHelper /TR 'wscript.exe "C:\bili-helper\start-hidden.vbs"' /SC ONLOGON /F
 ```
 
 > `launch.js` 会以无控制台方式拉起 `server.js` 再自己退出，避免常驻黑框。
@@ -154,7 +156,9 @@ bilibili-downloader/
 │   ├── server.js              HTTP 服务 + 下载 + ffmpeg + 看门狗
 │   ├── launch.js              无控制台启动器
 │   ├── start-visible.cmd      带窗口启动（排查用）
-│   └── start-hidden.vbs       静默启动（计划任务用）
+│   ├── start-hidden.vbs       静默启动（计划任务用）
+│   ├── install-autostart.cmd  一键设置开机自启
+│   └── uninstall-autostart.cmd
 ├── dist/
 │   ├── bilibili-downloader-1.3.0.crx
 │   └── bilibili-downloader-1.3.0.zip

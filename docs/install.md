@@ -19,8 +19,8 @@ winget install Gyan.FFmpeg
 
 装完**新开一个终端**再验证（PATH 要刷新）。
 
-> 本机已有 WorkBuddy 自带 node 的话，也可以直接把那个 `node.exe` 复制到 `helper\` 目录，
-> 服务会优先用同目录下的 `node.exe`，不依赖系统 PATH。
+> 不想装 Node.js 的话，把任意便携版 `node.exe`（18+）复制到 `helper\` 目录也行，
+> 启动脚本会优先用同目录下的 `node.exe`，不依赖系统 PATH。
 
 ## 1. 部署本地服务
 
@@ -45,23 +45,20 @@ winget install Gyan.FFmpeg
 
 ### 开机自启
 
-**A. 注册表 Run 项（不需要管理员权限，推荐个人电脑）**
+**A. 一键脚本（推荐）**
 
-```powershell
-$helper = "C:\bili-helper"
-reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v BiliDownloadHelper /t REG_SZ /d "\"$helper\node.exe\" \"$helper\launch.js\"" /f
-```
+双击 `helper\install-autostart.cmd`，它会往
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 写一条 `BiliDownloadHelper`，
+不需要管理员权限。登录时会闪一下命令行窗口（启动器把服务拉起来后自己退出）。
 
-登录时会闪一下命令行窗口（启动器把服务拉起来后自己退出）。取消自启：
-
-```powershell
-reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v BiliDownloadHelper /f
-```
+取消：双击 `helper\uninstall-autostart.cmd`。
 
 **B. 计划任务（需要管理员，完全无窗口）**
 
+用管理员身份打开 PowerShell：
+
 ```powershell
-schtasks /Create /TN BiliDownloadHelper /TR "wscript.exe \"C:\bili-helper\start-hidden.vbs\"" /SC ONLOGON /F
+schtasks /Create /TN BiliDownloadHelper /TR 'wscript.exe "C:\bili-helper\start-hidden.vbs"' /SC ONLOGON /F
 ```
 
 `start-hidden.vbs` 用 `WScript.Shell.Run(..., 0, False)` 隐藏窗口启动，所以登录时不会闪。
@@ -69,6 +66,9 @@ schtasks /Create /TN BiliDownloadHelper /TR "wscript.exe \"C:\bili-helper\start-
 **C. 启动文件夹（最省事）**
 
 `Win+R` → `shell:startup` → 把 `start-hidden.vbs` 的快捷方式丢进去。
+
+> 注意：`install-autostart.cmd` 会优先用 `helper\` 目录里的 `node.exe`（便携版），
+> 没有就用 PATH 里的 `node.exe`。所以要么把 node.exe 复制进 `helper\`，要么确保 `node -v` 能跑。
 
 ## 2. 安装扩展
 
