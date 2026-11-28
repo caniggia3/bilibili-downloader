@@ -1,0 +1,13 @@
+# 依赖与产物
+helper/node.exe
+helper/logs/
+node_modules/
+
+# 打包签名私钥（绝对不要提交）
+*.pem
+*.crx.bak
+
+# 系统
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,203 @@
+/* B站视频下载助手 —— 注入界面样式
+ * 全部使用 .bili-dl- 前缀，避免污染 B 站自身样式
+ */
+
+#bili-dl-root {
+  position: fixed;
+  z-index: 2147483000;
+  inset: auto 0 0 auto;
+  font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+/* 悬浮按钮 */
+.bili-dl-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 120px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fb7299, #fc8fb0);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(251, 114, 153, 0.38);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  font-family: inherit;
+}
+.bili-dl-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(251, 114, 153, 0.5);
+}
+.bili-dl-fab span {
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* 面板 */
+.bili-dl-panel {
+  position: fixed;
+  right: 18px;
+  bottom: 176px;
+  width: 322px;
+  display: none;
+  flex-direction: column;
+  background: #1b1d22;
+  color: #e8eaee;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.bili-dl-panel.is-open {
+  display: flex;
+}
+
+.bili-dl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  background: rgba(251, 114, 153, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.bili-dl-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fb7299;
+  letter-spacing: 0.2px;
+}
+.bili-dl-x {
+  border: 0;
+  background: transparent;
+  color: #9aa0ab;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+  font-family: inherit;
+}
+.bili-dl-x:hover {
+  color: #fff;
+}
+
+.bili-dl-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.bili-dl-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.bili-dl-row label {
+  flex: 0 0 48px;
+  color: #9aa0ab;
+  font-size: 12px;
+}
+.bili-dl-row select {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #24272e;
+  color: #e8eaee;
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+}
+.bili-dl-row select:focus {
+  border-color: #fb7299;
+}
+
+.bili-dl-actions {
+  display: flex;
+  gap: 8px;
+}
+.bili-dl-btn {
+  flex: 1 1 0;
+  padding: 8px 6px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: #2a2e36;
+  color: #dfe3e9;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.bili-dl-btn:hover {
+  background: #343944;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.bili-dl-btn.primary {
+  background: linear-gradient(135deg, #fb7299, #fc8fb0);
+  border-color: transparent;
+  color: #fff;
+}
+.bili-dl-btn.primary:hover {
+  filter: brightness(1.06);
+}
+.bili-dl-btn.ghost {
+  background: transparent;
+  color: #9aa0ab;
+  font-weight: 500;
+}
+.bili-dl-btn.ghost:hover {
+  color: #e8eaee;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.bili-dl-hint {
+  color: #6f7581;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.bili-dl-hint b {
+  color: #c8ccd4;
+  font-weight: 600;
+}
+
+/* 进度条 */
+.bili-dl-prog {
+  display: none;
+  height: 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.bili-dl-prog.is-on {
+  display: block;
+}
+.bili-dl-prog i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #fb7299, #fc8fb0);
+  transition: width 0.25s ease;
+}
+
+.bili-dl-status {
+  min-height: 16px;
+  font-size: 11.5px;
+  color: #9aa0ab;
+  word-break: break-all;
+}
+.bili-dl-status.is-busy { color: #f0c674; }
+.bili-dl-status.is-ok { color: #6fcf97; }
+.bili-dl-status.is-err { color: #eb5757; }

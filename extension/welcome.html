@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>B站视频下载助手 · 使用说明</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; padding: 44px 24px;
+    background: #16181d; color: #e8eaee;
+    font: 14px/1.75 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  h1 span { color: #fb7299; }
+  .sub { color: #9aa0ab; margin: 0 0 26px; font-size: 13px; }
+  h2 { font-size: 15px; margin: 26px 0 8px; color: #fb7299; }
+  ol, ul { padding-left: 20px; margin: 0 0 8px; }
+  li { margin-bottom: 7px; }
+  code {
+    background: #24272e; padding: 1px 6px; border-radius: 5px;
+    color: #f0c674; font-size: 12.5px;
+  }
+  .card {
+    background: #1b1d22; border: 1px solid rgba(255,255,255,.08);
+    border-radius: 12px; padding: 16px 20px; margin-bottom: 14px;
+  }
+  .muted { color: #6f7581; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>B站视频<span>下载助手</span></h1>
+  <p class="sub">点一下「下载 MP4」，音视频自动合成，成品直接落在 <code>D:\bilidownload</code>，不用再手动跑合并脚本。</p>
+
+  <div class="card">
+    <h2>怎么用</h2>
+    <ol>
+      <li>打开任意 B 站视频页或番剧播放页（<code>www.bilibili.com/video/BV...</code>）</li>
+      <li>页面右侧会浮出粉色「⬇ 下载」按钮，点开</li>
+      <li>选清晰度和音频码率，点「下载 MP4」</li>
+      <li>面板里能看到下载进度和「合成 MP4」状态</li>
+      <li>成品落在 <code>D:\bilidownload\视频标题.mp4</code>，点「打开文件夹」直接定位</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>它是怎么合成 MP4 的</h2>
+    <p class="muted">B 站用的是 DASH，画面和声音是两路流。扩展把两路地址交给本机的小服务
+    <code>bili-helper</code>（<code>http://127.0.0.1:8765</code>），由它下载并调本机 ffmpeg
+    用 <code>-c copy</code> 无损拼接 —— 不重新编码，画质不掉，几秒钟完成，临时的 <code>.m4s</code> 自动删掉。</p>
+    <p class="muted">这个服务开机自动启动（计划任务 <code>BiliDownloadHelper</code>）。
+    万一它没在跑，扩展会自动退回老办法：把原始流下到浏览器下载目录，提示你手动合并。</p>
+  </div>
+
+  <div class="card">
+    <h2>清晰度说明</h2>
+    <ul>
+      <li>普通账号最高 <b>1080P</b>；大会员才能拿到 1080P+ / 4K / 8K</li>
+      <li>同一清晰度有多份编码时会自动选 <b>AVC</b>（兼容性最好，任何播放器都能放）</li>
+      <li>需要登录：未登录状态下 B 站只给 480P</li>
+    </ul>
+  </div>
+
+  <p class="muted">仅供个人备份已购买/已授权观看的内容，请勿二次传播。</p>
+</div>
+<script>
+  // 开发用：打开 welcome.html#reload 可让扩展自己重新加载（改了文件后免手点刷新）
+  if (location.hash === '#reload') {
+    try { chrome.runtime.reload(); } catch (e) { /* ignore */ }
+  }
+</script>
+</body>
+</html>

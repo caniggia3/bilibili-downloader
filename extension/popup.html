@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { color-scheme: dark; }
+  body {
+    width: 268px; margin: 0; padding: 14px;
+    background: #1b1d22; color: #e8eaee;
+    font: 13px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  h1 { margin: 0 0 4px; font-size: 14px; color: #fb7299; }
+  p { margin: 0 0 10px; color: #9aa0ab; font-size: 12px; }
+  ol { margin: 0 0 12px; padding-left: 18px; color: #c8ccd4; font-size: 12px; }
+  li { margin-bottom: 4px; }
+  button {
+    width: 100%; padding: 9px; border-radius: 9px; border: 0; cursor: pointer;
+    background: linear-gradient(135deg, #fb7299, #fc8fb0); color: #fff;
+    font: 600 12px/1 inherit; font-family: inherit;
+  }
+  button:hover { filter: brightness(1.07); }
+  .tip { margin-top: 10px; font-size: 11px; color: #6f7581; }
+  code { color: #f0c674; }
+  .svc {
+    display: flex; align-items: center; gap: 6px;
+    margin: 0 0 12px; padding: 7px 10px; border-radius: 8px;
+    background: #24272e; font-size: 11.5px; color: #9aa0ab;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #6f7581; flex: 0 0 auto; }
+  .dot.ok { background: #6fcf97; box-shadow: 0 0 6px rgba(111, 207, 151, .7); }
+  .dot.bad { background: #eb5757; }
+</style>
+</head>
+<body>
+  <h1>B站视频下载助手</h1>
+  <p>在视频或番剧播放页右侧会出现「⬇ 下载」按钮。</p>
+  <div class="svc"><span class="dot" id="dot"></span><span id="svc">正在检测本地合成服务…</span></div>
+  <ol>
+    <li>点「下载 MP4」</li>
+    <li>本机 ffmpeg 自动把音视频无损合成</li>
+    <li>成品存到 <code>D:\bilidownload</code></li>
+  </ol>
+  <button id="open">打开 D:\bilidownload</button>
+  <div class="tip">清晰度取决于账号权限：大会员才能拿到 1080P+ / 4K。</div>
+  <script src="popup.js"></script>
+</body>
+</html>

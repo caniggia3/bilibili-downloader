@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "B站视频下载助手",
+  "version": "1.3.0",
+  "description": "在 B 站视频/番剧页面下载视频，自动用本机 ffmpeg 合成 mp4 存到 D:\\bilidownload，支持清晰度选择与弹幕下载。",
+  "permissions": ["downloads", "storage"],
+  "host_permissions": [
+    "*://*.bilibili.com/*",
+    "*://*.bilivideo.com/*",
+    "*://*.bilivideo.cn/*",
+    "http://127.0.0.1:8765/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "B站视频下载助手",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://www.bilibili.com/video/*",
+        "*://www.bilibili.com/bangumi/play/*",
+        "*://www.bilibili.com/list/*"
+      ],
+      "js": ["bridge.js"],
+      "world": "MAIN",
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "*://www.bilibili.com/video/*",
+        "*://www.bilibili.com/bangumi/play/*",
+        "*://www.bilibili.com/list/*"
+      ],
+      "js": ["content.js"],
+      "css": ["ui.css"],
+      "run_at": "document_end"
+    }
+  ]
+}
