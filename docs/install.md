@@ -25,14 +25,24 @@ winget install Gyan.FFmpeg
 ## 1. 部署本地服务
 
 1. 把 `helper/` 整个目录复制到你想放的位置，例如 `C:\bili-helper`
-2. 双击 `start-visible.cmd`，窗口里应出现：
+2. **双击 `install.cmd`** —— 注册登录自启（计划任务 `BiliDownloadHelper`，隐藏窗口、不需要管理员）
+   并立刻启动服务
+3. 验证：
+
+   ```powershell
+   helper\service.cmd status
+   ```
 
    ```
-   [2026-11-29 06:00:00] 服务已启动 http://127.0.0.1:8765 | 输出目录 D:\bilidownload | ffmpeg C:\...\ffmpeg.exe | node v22.22.2
-   [2026-11-29 06:00:00] 看门狗已启动，每 6 秒扫描：D:\下载\BiliDownload、...
+   状态    : 运行中
+   地址    : http://127.0.0.1:8765  (只绑本机，外网访问不到)
+   进程号  : 12345
+   输出目录: D:\bilidownload
+   ffmpeg  : C:\...\ffmpeg.exe
+   开机自启: 已开启（计划任务 BiliDownloadHelper，登录时隐藏启动）
    ```
 
-3. 另开终端验证：
+   或者直接：
 
    ```powershell
    curl http://127.0.0.1:8765/ping
@@ -43,32 +53,44 @@ winget install Gyan.FFmpeg
 > 服务只绑定 `127.0.0.1`，外网 / 局域网访问不到，也不会触发 Windows 防火墙弹窗。
 > 端口被占用时新实例会自己退出，不会打架。
 
-### 开机自启
+### 启停管理
 
-**A. 一键脚本（推荐）**
+服务本体是 `server.js`，**由 Windows 计划任务拉起，不挂在任何命令行窗口下**。
+关掉终端、关掉编辑器、注销当前工具都不会影响它；想停就自己停：
 
-双击 `helper\install-autostart.cmd`，它会往
-`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 写一条 `BiliDownloadHelper`，
-不需要管理员权限。登录时会闪一下命令行窗口（启动器把服务拉起来后自己退出）。
+| 操作 | 双击 | 命令行 |
+|---|---|---|
+| 看状态 | `service.cmd` | `service.cmd status` |
+| 装自启 + 启动 | `install.cmd` | `service.cmd install` |
+| 启动 | — | `service.cmd start` |
+| 停止 | `stop.cmd` | `service.cmd stop` |
+| 重启 | — | `service.cmd restart` |
+| 看日志 | — | `service.cmd log` |
+| 打开成品目录 | — | `service.cmd open` |
+| 自启开关 | — | `service.cmd autostart on\|off` |
+| 取消自启 + 停止 | `uninstall-autostart.cmd` | `service.cmd uninstall` |
 
-取消：双击 `helper\uninstall-autostart.cmd`。
+停止走的是 `POST /shutdown`（优雅退出、清掉 `helper.pid`），端口没响应时自动退回 `taskkill`，
+进程号从 `helper.pid` 里取，所以不会误杀别的 node.exe。
 
-**B. 计划任务（需要管理员，完全无窗口）**
+### 开机自启是怎么装的
 
-用管理员身份打开 PowerShell：
+`service.cmd install` 会生成一份任务 XML 并用 `schtasks /Create /XML` 导入：
 
-```powershell
-schtasks /Create /TN BiliDownloadHelper /TR 'wscript.exe "C:\bili-helper\start-hidden.vbs"' /SC ONLOGON /F
-```
+- 触发器：当前用户登录时（`LogonTrigger`）
+- `Hidden=true` + `LeastPrivilege` + `InteractiveToken` → 登录时不闪窗、不需要管理员
+- `MultipleInstancesPolicy=IgnoreNew` → 不会起两份
+- `RestartOnFailure` 1 分钟内最多重试 3 次
+- `ExecutionTimeLimit=PT0S` → 不因超时被系统掐掉
 
-`start-hidden.vbs` 用 `WScript.Shell.Run(..., 0, False)` 隐藏窗口启动，所以登录时不会闪。
+如果 `schtasks` 因为组策略被拒，会自动退回写 `HKCU\...\CurrentVersion\Run`（同样不需要管理员），
+只是登录时会闪一下命令行窗口。
 
-**C. 启动文件夹（最省事）**
+> 手动排查时用 `start-visible.cmd`（带窗口跑，能直接看到报错）；
+> 也可以把 `start-hidden.vbs` 的快捷方式丢进 `shell:startup` 作为第三种兜底。
 
-`Win+R` → `shell:startup` → 把 `start-hidden.vbs` 的快捷方式丢进去。
-
-> 注意：`install-autostart.cmd` 会优先用 `helper\` 目录里的 `node.exe`（便携版），
-> 没有就用 PATH 里的 `node.exe`。所以要么把 node.exe 复制进 `helper\`，要么确保 `node -v` 能跑。
+> 注意：脚本会优先用 `helper\` 目录里的 `node.exe`（便携版），没有就用 PATH 里的 `node.exe`。
+> 所以要么把 node.exe 复制进 `helper\`，要么确保 `node -v` 能跑。
 
 ## 2. 安装扩展
 
@@ -123,7 +145,7 @@ chrome.exe --pack-extension="C:\path\to\extension" --pack-extension-key="C:\path
 ## 5. 卸载
 
 1. `chrome://extensions/` 移除扩展
-2. 删掉自启项（注册表 / 计划任务 / 启动文件夹）
+2. 双击 `helper\uninstall-autostart.cmd`（= `service.cmd uninstall`，取消自启并停止服务）
 3. 删掉 `helper/` 目录和 `D:\bilidownload`（如不需要已下载的文件）
 
 ## 排错清单

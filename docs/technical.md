@@ -55,7 +55,18 @@ B 站的 `x/player/wbi/playurl` 需要 `w_rid` 签名，否则返回 `-403`。
 | GET | `/job?id=` | 查询进度 |
 | GET | `/jobs` | 最近任务（最多 40 条） |
 | POST | `/open` | 在资源管理器里定位文件或目录 |
-| GET | `/shutdown` | 退出（维护用） |
+| GET/POST | `/shutdown` | 优雅退出（`service.cmd stop` 用它；清 `helper.pid` 后 exit） |
+
+### 进程与自启管理
+
+`service.js` 是控制面（只跑几秒就退出），`server.js` 是被控的常驻进程：
+
+- 启动：`schtasks /Run /TN BiliDownloadHelper` —— 由任务计划程序拉起，
+  **进程树不属于任何终端**，关掉命令行/编辑器都不会连带杀掉
+- 停止：先 `POST /shutdown`，2 秒内没退就按 `helper.pid` 里的进程号 `taskkill /PID /T /F`
+- 任务由 `schtasks /Create /XML` 导入：`LogonTrigger` + `Hidden` + `LeastPrivilege`，
+  普通用户权限可注册（`/SC ONLOGON` 那条命令行写法反而需要管理员，这是个坑）
+- 服务启动时写 `helper.pid`，退出（含 `exit` 事件）时删掉，避免留下僵尸进程号
 
 `POST /job` 请求体：
 

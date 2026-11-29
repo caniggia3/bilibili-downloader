@@ -1,5 +1,17 @@
 # 更新日志
 
+## 1.3.1 — 2026-11-29
+
+**服务不再依附任何终端，随时可启停。**
+
+- 新增 `helper/service.js` + `service.cmd`：`install / start / stop / restart / status / log / open / autostart on|off / uninstall`
+- 新增 `install.cmd`（双击 = 装自启 + 启动）、`stop.cmd`（双击 = 停止）
+- 自启改为 `schtasks /Create /XML` 导入计划任务：登录触发 + `Hidden` + `LeastPrivilege`，
+  **不需要管理员权限**，登录不闪窗；注册表 Run 项降级为兜底
+- 启动统一走 `schtasks /Run`，服务进程归任务计划程序管，关掉命令行 / 编辑器不会连带杀掉
+- `server.js` 启动写 `helper.pid`、退出自动删；`stop` 先优雅 `POST /shutdown`，再按 pid `taskkill`
+- `install-autostart.cmd` / `uninstall-autostart.cmd` 保留为兼容入口，内部转调 `service.cmd`
+
 ## 1.3.0 — 2026-11-29
 
 **新增本地合成服务，下载完直接拿到 mp4。**

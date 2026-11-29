@@ -54,28 +54,42 @@ winget install OpenJS.NodeJS.LTS
 winget install Gyan.FFmpeg
 ```
 
-把 `helper/` 目录放到任意位置（例如 `C:\bili-helper`），双击 `start-visible.cmd` 能看到服务日志即成功。
+把 `helper/` 目录放到任意位置（例如 `C:\bili-helper`），双击 `install.cmd`：
+它会注册登录自启（Windows 计划任务 `BiliDownloadHelper`，隐藏窗口、不需要管理员）并立刻把服务拉起来。
+
 验证：
 
 ```powershell
+helper\service.cmd status
+# 状态    : 运行中
+# 地址    : http://127.0.0.1:8765  (只绑本机，外网访问不到)
+# 进程号  : 12345
+# 输出目录: D:\bilidownload
+
 curl http://127.0.0.1:8765/ping
 # {"ok":true,"app":"bili-helper","version":"1.0.0","outDir":"D:\\bilidownload",...}
 ```
 
-开机自启：
+### 日常管理
+
+服务本体是 `server.js`，由 Windows 计划任务拉起，**不挂在任何命令行窗口下** —— 关掉终端、
+关掉编辑器、注销工具都不会影响它。想停就停：
 
 ```text
-双击 helper\install-autostart.cmd      # 写 HKCU 的 Run 项，不需要管理员，登录时闪一下窗口
-双击 helper\uninstall-autostart.cmd    # 取消
+双击 stop.cmd                 停止（双击即可）
+双击 service.cmd              看状态
+service.cmd start             启动
+service.cmd stop              停止
+service.cmd restart           重启
+service.cmd log               看最近 40 行日志
+service.cmd open              打开 D:\bilidownload
+service.cmd autostart on|off  开机自启开关
+service.cmd uninstall         取消自启 + 停止
 ```
 
-想完全无窗口（需要管理员权限的 PowerShell）：
-
-```powershell
-schtasks /Create /TN BiliDownloadHelper /TR 'wscript.exe "C:\bili-helper\start-hidden.vbs"' /SC ONLOGON /F
-```
-
-> `launch.js` 会以无控制台方式拉起 `server.js` 再自己退出，避免常驻黑框。
+> 自启走的是 `schtasks /Create /XML` 导入的计划任务（登录触发 + `Hidden` + `LeastPrivilege`），
+> 普通用户权限就能注册，登录时不闪窗；注册表 Run 项作为兜底保留。
+> `launch.js` 以无控制台方式拉起 `server.js` 再自己退出，不会留黑框。
 
 ### 2. 安装扩展
 
@@ -121,7 +135,8 @@ D:\bilidownload\
 ## 常见问题
 
 **Q：面板提示「本地合成服务未启动」**
-服务没在跑。双击 `helper/start-visible.cmd` 看报错，或检查 `helper/logs/helper.log`。
+服务没在跑。双击 `helper\install.cmd` 装好并启动，或 `helper\service.cmd start`；
+仍然失败就看 `helper\service.cmd log` / `helper/logs/helper.log`，或双击 `helper\start-visible.cmd` 用窗口跑看报错。
 此时点下载不会失败，会退回浏览器下载原始流到 `下载\BiliDownload\标题\`。
 
 **Q：进度条卡在 99% 很久**
@@ -154,11 +169,15 @@ bilibili-downloader/
 │   └── icon16/48/128.png
 ├── helper/                    本地合成服务
 │   ├── server.js              HTTP 服务 + 下载 + ffmpeg + 看门狗
+│   ├── service.js             启停控制器（start/stop/status/log/自启）
+│   ├── service.cmd            控制入口（双击看状态，带参数执行命令）
+│   ├── install.cmd            双击 = 装自启 + 启动
+│   ├── stop.cmd               双击 = 停止
 │   ├── launch.js              无控制台启动器
 │   ├── start-visible.cmd      带窗口启动（排查用）
-│   ├── start-hidden.vbs       静默启动（计划任务用）
-│   ├── install-autostart.cmd  一键设置开机自启
-│   └── uninstall-autostart.cmd
+│   ├── start-hidden.vbs       静默启动（启动文件夹兜底）
+│   ├── install-autostart.cmd  兼容旧入口，等同 install.cmd
+│   └── uninstall-autostart.cmd 兼容旧入口，等同 service.cmd uninstall
 ├── dist/
 │   ├── bilibili-downloader-1.3.0.crx
 │   └── bilibili-downloader-1.3.0.zip

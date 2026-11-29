@@ -29,6 +29,7 @@ const OUT_DIR = 'D:\\bilidownload';
 const TMP_DIR = path.join(OUT_DIR, '.tmp');
 const LOG_DIR = path.join(__dirname, 'logs');
 const LOG_FILE = path.join(LOG_DIR, 'helper.log');
+const PID_FILE = path.join(__dirname, 'helper.pid');
 const DEFAULT_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
   '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
@@ -671,7 +672,15 @@ server.on('error', (e) => {
   process.exit(1);
 });
 
+/* 退出时清掉 pid 文件（service.cmd stop 靠它兜底杀进程） */
+process.on('exit', () => {
+  try {
+    if (fs.readFileSync(PID_FILE, 'utf8').trim() === String(process.pid)) fs.unlinkSync(PID_FILE);
+  } catch (e) { /* ignore */ }
+});
+
 server.listen(PORT, HOST, async () => {
+  try { fs.writeFileSync(PID_FILE, String(process.pid)); } catch (e) { /* ignore */ }
   const ok = await probeFfmpeg();
   log('服务已启动 http://' + HOST + ':' + PORT + ' | 输出目录 ' + OUT_DIR + ' | ffmpeg ' +
     (ok ? FFMPEG : '未找到（只会下载不会合并）') + ' | node ' + process.version);

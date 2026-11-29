@@ -1,9 +1,7 @@
 @echo off
-setlocal
-reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v BiliDownloadHelper /f >nul 2>&1
-if errorlevel 1 (
-  echo [INFO] autostart entry not found
-) else (
-  echo [OK] autostart removed
-)
+rem Kept for compatibility: now just calls service.cmd uninstall
+chcp 65001 >nul
+cd /d "%~dp0"
+call "%~dp0service.cmd" uninstall
+echo.
 pause
